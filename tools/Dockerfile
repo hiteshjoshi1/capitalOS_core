@@ -10,7 +10,7 @@ FROM us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.16.0@sha256:1
 FROM aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb AS trivy
 
 # Signature verification (scripts/verify-image.sh)
-FROM ghcr.io/sigstore/cosign/cosign:v3.1.4@sha256:0f06154836d2de34f887a5c273506d52ca43edaa1d9e53e6510fa78a48f69c2d AS cosign
+FROM ghcr.io/sigstore/cosign/cosign:v3.1.6@sha256:7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769 AS cosign
 
 # Browser runner for the full-stack smoke and screenshot diffs (scripts/e2e-smoke.sh, #73).
 # Its version must equal web/package.json's @playwright/test (the script checks): bump both together.
