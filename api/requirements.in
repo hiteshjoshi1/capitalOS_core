@@ -1,6 +1,6 @@
 # Direct runtime dependencies. `make api-lock` compiles them, with every transitive
 # package, versions and hashes, into requirements.txt (what the image installs, #81).
-fastapi==0.162.2
+fastapi==0.163.1
 uvicorn[standard]==0.54.0
 SQLAlchemy==2.1.8
 psycopg2-binary==2.9.13
@@ -27,7 +27,7 @@ argon2-cffi==25.1.0
 # Held back (D-1): transitive packages whose newest release was under 14 days old when the
 # lock was made. Pinned here, the lock uses them; Dependabot proposes newer ones after its
 # 14-day cooldown. python-dateutil 3.0 is a new major that pandas pulled in unreviewed.
-bitarray==3.12.3
+bitarray==3.12.4
 # Security fix, taken under 14 days (D-1 exception): GHSA-6q48-6c7w-9gw2, compromised emSign roots.
 certifi==2026.10.23
 curl-cffi==0.17.0
@@ -38,7 +38,7 @@ pycparser==3.12
 python-dateutil==4.0.0
 pytz==2026.6
 # Security fix, taken under 14 days (D-1 exception): CVE-2026-126190 (HIGH, polynomial-time DoS), #444.
-soupsieve==4.0.1
+soupsieve==4.1.1
 starlette==1.10.0
 tzdata==2026.6
 tzlocal==5.4.5
