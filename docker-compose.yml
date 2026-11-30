@@ -121,7 +121,7 @@ services:
 
   loki:
     <<: *hardening
-    image: grafana/loki:3.7.9@sha256:0db216b630ae1f348a1584c67f3cead8b4c1fc839169a39501db664744158e28
+    image: grafana/loki:3.7.10@sha256:b43c257ccfc925d4a50b8717cac61a3b51df8c48d01847936057e5c4075a24a7
     container_name: capitalos-loki
     read_only: true
     tmpfs:
@@ -145,7 +145,7 @@ services:
 
   grafana:
     <<: *hardening
-    image: grafana/grafana:12.4.14@sha256:ae509d9ae8c1021ca32ec370a9ca975d40165eda9fccd1e1102d317ff8787cd7
+    image: grafana/grafana:12.4.15@sha256:2894082f6cf7081aefdc1389265c04000812309208c190d75e8c65f7a30e4b7e
     container_name: capitalos-grafana
     read_only: true
     tmpfs:
@@ -172,7 +172,7 @@ services:
 
   alloy:
     <<: *hardening
-    image: grafana/alloy:v1.21.3@sha256:8ab871206bd2d8f89277f53abffee5f452a293980788d52f85fa183a87a505a4
+    image: grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189
     container_name: capitalos-alloy
     # The image defaults to root; with the socket proxy it needs no host access.
     user: "473:473"
