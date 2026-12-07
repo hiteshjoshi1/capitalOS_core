@@ -15,4 +15,4 @@ FROM ghcr.io/sigstore/cosign/cosign:v3.1.4@sha256:0f06154836d2de34f887a5c273506d
 # Browser runner for the full-stack smoke and screenshot diffs (scripts/e2e-smoke.sh, #73).
 # Its version must equal web/package.json's @playwright/test (the script checks): bump both together.
 # Dependabot bumps only this image (it ignores @playwright/test, #451): add the npm bump to its PR.
-FROM mcr.microsoft.com/playwright:v1.65.0-noble@sha256:9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe AS playwright
+FROM mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5 AS playwright
