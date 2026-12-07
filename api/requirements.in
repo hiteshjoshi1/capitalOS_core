@@ -2,7 +2,7 @@
 # package, versions and hashes, into requirements.txt (what the image installs, #81).
 fastapi==0.162.2
 uvicorn[standard]==0.54.0
-SQLAlchemy==2.1.8
+SQLAlchemy==2.1.9
 psycopg2-binary==2.9.13
 pydantic==2.14.3
 python-dotenv==1.2.4
