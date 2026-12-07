@@ -54,7 +54,7 @@ jobs:
 
       - name: Upload SARIF
         if: always() && env.CAN_UPLOAD == 'true' && hashFiles('api-image.sarif') != ''
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           sarif_file: api-image.sarif
           category: trivy-api-image
@@ -98,7 +98,7 @@ jobs:
 
       - name: Upload SARIF
         if: always() && env.CAN_UPLOAD == 'true' && hashFiles('web-image.sarif') != ''
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           sarif_file: web-image.sarif
           category: trivy-web-image
@@ -164,7 +164,7 @@ jobs:
 
       - name: Upload SARIF
         if: always() && env.CAN_UPLOAD == 'true' && hashFiles('image.sarif') != ''
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           sarif_file: image.sarif
           # Digest-free, so a Dependabot digest bump updates the same analysis.
