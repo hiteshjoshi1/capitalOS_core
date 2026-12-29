@@ -14,3 +14,9 @@ Take the first Toolbox release that clears the CRITICAL/HIGH CVEs we carried on 
 
 ## Follow-up
 - Keep #89 open until Google ships provenance or signatures again; then drop the exception.
+
+## 1.21.0 (2026-12-30)
+- 1.16.0 had grown to 13 fixable HIGH findings; 1.21.0 (18 Dec) has 6, all in Go's standard library and x/net. Taken under D-18 without the 14-day wait, and without provenance (still not shipped) on Hitesh's word: D-90 now accepts only the 1.21.0 digest.
+- `make verify-image`: 1.21.0 WARN (accepted), 1.16.0 now FAILS.
+- On a throwaway stack: `make mcp-check` ok; the same 29 tools as 1.16.0; INSERT and CREATE TABLE refused; `user_credentials` and `auth_sessions` denied; the list and overview tools answer.
+- A running Claude session keeps its old container; new sessions start 1.21.0.
