@@ -1026,7 +1026,10 @@ sbom-find:
 
 # Does a newer release of a pinned image clear its HIGH/CRITICAL findings? (#90, D-18). Such a
 # release goes in at once, without the 14-day wait; CI runs this weekly and opens an issue.
-.PHONY: image-fixes
+.PHONY: image-fixes print-pinned-images
+print-pinned-images:
+	@echo $(PINNED_IMAGES)
+
 image-fixes:
 	scripts/image-fixes.py --trivy "$$(scripts/tool-image.sh trivy)" $(PINNED_IMAGES)
 
