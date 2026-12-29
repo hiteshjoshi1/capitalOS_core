@@ -26,7 +26,7 @@ Issue: https://github.com/hiteshjoshi1/capitalOS_core/issues/518
 - `test_checklist_endpoint_is_scoped_to_the_caller` had a fixed November date and failed on every PR since 1 December.
 
 ## Not fixed, and why
-- **orjson 3.13.0** (4 alerts, 1 critical; orchestration tooling only, not in the app): no patched release exists. Trail of Bits advises against downgrading and offers a temporary fork, `meteorjson` (maintained until 2027-05-31). A new dependency: Hitesh's call.
+- **orjson 3.13.0** (4 alerts, 1 critical; orchestration tooling only, not in the app): no patched release exists. Trail of Bits advises against downgrading and offers a temporary fork, `meteorjson` (maintained until 2027-05-31). A new dependency: Hitesh's call. Done in #521 (D-122).
 - **MCP Toolbox 1.16.0**: 1.21.0 clears 7 of 13 HIGH but has no provenance, and D-90 accepts only the 1.16.0 digest. Hitesh's call (#89).
 - **docker-socket-proxy 0.5.0** (22 HIGH): no newer release. Used only with observability on.
 - **node 22.23.4** (build stage only, not shipped): 22.24.0 has as many findings.

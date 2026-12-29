@@ -1,7 +1,7 @@
 # Direct dependencies of the task-flow tooling. `make orch-lock` compiles them into
 # requirements.txt with every transitive package and its hashes (#81).
-langgraph==1.2.20
-langgraph-checkpoint-sqlite==3.1.3
+langgraph==1.3.3
+langgraph-checkpoint-sqlite==3.2.0
 pydantic==2.14.3
 python-dotenv==1.2.4
 pytest==9.2.0
@@ -15,11 +15,11 @@ httpcore2==2.13.1
 httpx2==2.13.1
 jsonpatch==1.40
 jsonpointer==3.10
-langchain-core==1.7.6
-langchain-protocol==0.0.21
-langgraph-checkpoint==4.3.1
-langgraph-sdk==0.4.14
-langsmith==0.14.17
+langchain-core==1.9.5
+langchain-protocol==0.0.22
+langgraph-checkpoint==4.4.0
+langgraph-sdk==0.4.17
+langsmith==0.16.12
 ormsgpack==1.13.1
 uuid-utils==0.17.1
 websockets==17.4
