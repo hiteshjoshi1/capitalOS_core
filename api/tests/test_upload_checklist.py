@@ -6,6 +6,7 @@ from datetime import date
 
 from sqlalchemy import text
 
+from app.core.clock import app_today
 from app.services import inbox as ib
 from app.services.upload_checklist import monthly_upload_checklist
 from tests.auth_helpers import auth_headers, ensure_user
@@ -94,7 +95,9 @@ def test_inbox_item_lists_what_is_missing_and_an_all_good_line_when_complete():
 
 
 def test_checklist_endpoint_is_scoped_to_the_caller(client, db_engine):
-    _seed(db_engine, [(94011, BANK, "IMPORTED", "2026-11-03 02:00:00", None)])
+    # The endpoint uses today's date, so the upload is dated this month (app timezone).
+    uploaded = f"{app_today().replace(day=1)} 02:00:00"
+    _seed(db_engine, [(94011, BANK, "IMPORTED", uploaded, None)])
     body = client.get("/ingest/checklist").json()
     assert set(body) >= {"month", "done", "total", "sources"}
     ids = {s["account_id"] for s in body["sources"]}
