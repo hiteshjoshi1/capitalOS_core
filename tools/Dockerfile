@@ -4,7 +4,7 @@
 # consumers read a reference with `scripts/tool-image.sh <stage-name>`.
 
 # capitalos-postgres MCP server (scripts/mcp-postgres.sh)
-FROM us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.16.0@sha256:190bd9d9b3cfe81bed19470bef8f9991d64c113313ec499234e0dd38ca11a841 AS mcp-toolbox
+FROM us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.21.0@sha256:66d7c88632396bc803930cfe2d3a056df7a50bace5ffee68019c99cf8283bab2 AS mcp-toolbox
 
 # Image vulnerability scanner (make security-scan, .github/workflows/security-scan.yml)
 FROM aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 AS trivy
