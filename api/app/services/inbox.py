@@ -9,6 +9,7 @@ header bell (#317) and the Alerts page can't disagree:
 - past exchange rates missing for the data's span, or a currency the provider
   doesn't publish (#290, D-30);
 - scheduled jobs failing (job_runs, #156);
+- the IBKR Flex token expired (#517), in place of the IBKR job and overdue items it causes;
 - transactions of this or last month without a category (Map transactions);
 - this month's statement uploads, while any is still to do ("This month's uploads: 3 of 9",
   #449; ``app.services.upload_checklist``);
@@ -22,7 +23,7 @@ Items are ordered high, medium, low; within a severity, as listed above.
 """
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable, Optional
 
 from sqlalchemy import text
@@ -31,6 +32,8 @@ from sqlalchemy.orm import Session
 from app.auth_context import CurrentUser, account_scope_sql
 from app.core.clock import app_today
 from app.fx_backfill import plan_backfill
+from app.portfolio.flex_hold import current_hold
+from app.portfolio.ibkr_flex import FLEX_ERROR_TOKEN_EXPIRED, RENEW_TOKEN_STEPS
 from app.schemas.inbox import InboxAction, InboxItem, InboxResponse
 from app.services import data_hub
 from app.services.backup_status import backup_status
@@ -53,6 +56,7 @@ KIND_ORDER = {
     kind: i
     for i, kind in enumerate(
         [
+            "ibkr_token_expired",
             "job_failing",
             "backup_stale",
             "card_overdue",
@@ -247,6 +251,30 @@ def _job_items(summary: Any) -> tuple[list[InboxItem], int]:
     return items, healthy
 
 
+def _ibkr_token_items(db: Session, freshness: dict[str, Any]) -> list[InboxItem]:
+    """The expired Flex token (#517), for a user with an IBKR Flex account."""
+    if not any(row["kind"] == KIND_IBKR_FLEX for row in freshness["sources"]):
+        return []
+    hold = current_hold(db, datetime.now(tz=timezone.utc))
+    if hold is None or hold.reason != FLEX_ERROR_TOKEN_EXPIRED:
+        return []
+    return [InboxItem(
+        id="ibkr_token_expired",
+        kind="ibkr_token_expired",
+        severity="high",
+        title="IBKR token expired, renew it",
+        detail=f"Automatic IBKR imports are paused until then. {RENEW_TOKEN_STEPS}",
+        # Nothing the app can run: the token is made at IBKR and set in .env.
+        action=None,
+    )]
+
+
+def _caused_by_ibkr_token(item: InboxItem) -> bool:
+    if item.id == "job:ibkr_flex":
+        return True
+    return item.kind in ("source_overdue", "source_never_loaded") and (item.source or {}).get("kind") == KIND_IBKR_FLEX
+
+
 def _unmapped_items(db: Session, user: CurrentUser, today: date) -> list[InboxItem]:
     first_this = today.replace(day=1)
     first_last = (first_this - timedelta(days=1)).replace(day=1)
@@ -401,6 +429,10 @@ def build_inbox(db: Session, user: CurrentUser, *, today: Optional[date] = None)
     freshness = _safe(lambda: source_freshness(db, user.id, today), {"sources": []})
     source_items, on_time = _source_items(freshness["sources"])
     job_items, healthy_jobs = _job_items(summary)
+    token_items = _safe(lambda: _ibkr_token_items(db, freshness), [])
+    if token_items:
+        source_items = [i for i in source_items if not _caused_by_ibkr_token(i)]
+        job_items = [i for i in job_items if not _caused_by_ibkr_token(i)]
     fx_items, fx_ok = _safe(lambda: _fx_items(db, user, _saved_base_currency(db, user.id)), ([], False))
     card_items, cards_paid = _safe(lambda: _card_due_items(db, user, today), ([], False))
     backup_items, backup_ok = _safe(_backup_items, ([], None))
@@ -412,6 +444,7 @@ def build_inbox(db: Session, user: CurrentUser, *, today: Optional[date] = None)
         + _safe(lambda: _import_items(db, user), [])
         + _unpriced_items(summary)
         + fx_items
+        + token_items
         + job_items
         + _safe(lambda: _unmapped_items(db, user, today), [])
         + card_items
