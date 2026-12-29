@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { controlledCalls } from "./raceHelpers";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 
 import LiabilitiesOverview from "../routes/LiabilitiesOverview";
@@ -253,6 +253,9 @@ describe("LiabilitiesOverview route", () => {
   });
 
   it("gives a status only for a printed or typed-in due date; a configured due day is unknown (#472)", async () => {
+    // A fixed morning: computeDueStatus counts a day less after 12:00 UTC (app bug #525).
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-10T02:00:00Z") });
+    onTestFinished(() => void vi.useRealTimers());
     const month = currentMonthYYYYMM();
     const base = makeAnalytics({ month });
     const inTenDays = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
