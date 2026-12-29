@@ -29,7 +29,14 @@ from app.core.job_runs import (
 )
 from app.core.logging import job_context
 from app.db.session import SessionLocal
-from app.portfolio.ibkr_flex import SOURCE_TYPE, IbkrFlexImportInProgress, run_ibkr_flex_import_from_config
+from app.portfolio.flex_hold import current_hold, failure_details
+from app.portfolio.ibkr_flex import (
+    SOURCE_TYPE,
+    IbkrFlexImportInProgress,
+    IbkrFlexTokenExpired,
+    IbkrFlexTooManyFailures,
+    run_ibkr_flex_import_from_config,
+)
 from app.wealth_rollup_dirty import refresh_dirty_rollups_after_job
 
 logger = logging.getLogger("capitalos.portfolio.ibkr_flex")
@@ -139,8 +146,11 @@ def account_import_due(db, legacy_account_id: int, due: datetime) -> bool:
 
 
 def _due_accounts(due: datetime) -> list[dict]:
+    """The accounts to import now: none while IBKR can't accept a request (#517)."""
     db = SessionLocal()
     try:
+        if current_hold(db, datetime.now(tz=timezone.utc)) is not None:
+            return []
         return [account for account in _active_accounts(db) if account_import_due(db, int(account["legacy_account_id"]), due)]
     finally:
         db.close()
@@ -192,6 +202,7 @@ def run_import_and_record(
             user_id=current_user_id,
             data_as_of=previous,
             error=exc,
+            details=failure_details(exc),
         )
         raise
     report_date = _as_date(result.get("report_date_to"))
@@ -286,6 +297,9 @@ def _run_daily_imports(accounts: list[dict] | None = None, due: datetime | None 
                             "duration_ms": int((time.perf_counter() - started) * 1000),
                         },
                     )
+                    if isinstance(exc, (IbkrFlexTokenExpired, IbkrFlexTooManyFailures)):
+                        # The token is shared: the other accounts would get the same answer (#517).
+                        break
             if failures:
                 logger.warning(
                     "ibkr_flex_refresh_failed",

@@ -113,6 +113,7 @@ export type InboxItem = {
     | "fx_gap"
     | "fx_unsupported"
     | "job_failing"
+    | "ibkr_token_expired" // #517
     | "unmapped_transactions"
     | "card_due_soon"
     | "card_overdue"

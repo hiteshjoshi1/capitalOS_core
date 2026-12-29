@@ -54,7 +54,10 @@ third-party site):
    let one import run, then switch back.
 4. Save it → the **Query ID** shown in the list is `IBKR_FLEX_QUERY_ID`.
 5. **Settings** → **Flex Web Service** → generate a token → `IBKR_FLEX_TOKEN`.
-   Tokens expire periodically; regenerate and update `.env` when that happens.
+   Pick the longest expiry offered. When it expires, the Inbox shows "IBKR token expired,
+   renew it" and automatic imports stop (#517): generate a new token, update `.env`, restart
+   the API (`make up`). It imports by itself a few seconds later. If IBKR answers "too many
+   failed attempts" (1025), automatic imports wait 24 hours before the next try.
 
 **Why `IBKR_FLEX_USERNAME` is required, not optional**: without it, *any*
 user in the app — including the public demo account — could trigger a pull

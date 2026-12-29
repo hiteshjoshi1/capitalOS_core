@@ -52,7 +52,53 @@ class IbkrFlexImportInProgress(IbkrFlexError):
 
 
 class IbkrFlexResponseError(IbkrFlexError):
-    pass
+    """IBKR answered with an error. ``error_code`` is IBKR's own code ("1012"), if it sent one."""
+
+    def __init__(self, message: str, error_code: str | None = None) -> None:
+        super().__init__(message)
+        self.error_code = error_code or None
+
+
+# IBKR Flex Web Service error codes that change when we may ask again (#517).
+FLEX_ERROR_TOKEN_EXPIRED = "1012"
+FLEX_ERROR_TOO_MANY_FAILURES = "1025"
+
+RENEW_TOKEN_STEPS = (
+    "In IBKR Client Portal open Settings, Flex Web Service, and generate a new token. "
+    "Put it in .env as IBKR_FLEX_TOKEN, then run make up."
+)
+
+
+class IbkrFlexTokenExpired(IbkrFlexResponseError):
+    """1012: only a new token helps, so asking again with this one never works."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            f"The IBKR Flex token has expired ({FLEX_ERROR_TOKEN_EXPIRED}). {RENEW_TOKEN_STEPS}",
+            FLEX_ERROR_TOKEN_EXPIRED,
+        )
+
+
+class IbkrFlexTooManyFailures(IbkrFlexResponseError):
+    """1025: IBKR refuses requests after too many failed ones; more tries may prolong it."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            f"IBKR is refusing Flex requests after too many failed attempts ({FLEX_ERROR_TOO_MANY_FAILURES}). "
+            "Leave it for a day before trying again.",
+            FLEX_ERROR_TOO_MANY_FAILURES,
+        )
+
+
+def _response_error(operation: str, error_code: str, error_message: str) -> IbkrFlexResponseError:
+    if error_code == FLEX_ERROR_TOKEN_EXPIRED:
+        return IbkrFlexTokenExpired()
+    if error_code == FLEX_ERROR_TOO_MANY_FAILURES:
+        return IbkrFlexTooManyFailures()
+    detail = f"IBKR Flex {operation} did not return success"
+    if error_code or error_message:
+        detail = f"{detail}: {error_code} {error_message}".strip()
+    return IbkrFlexResponseError(detail, error_code)
 
 
 class IbkrFlexStatementNotReady(IbkrFlexResponseError):
@@ -808,10 +854,7 @@ class IbkrFlexClient:
             elif name == "ErrorMessage":
                 error_message = text_value
         if status and status.lower() != "success":
-            detail = "IBKR Flex SendRequest did not return success"
-            if error_code or error_message:
-                detail = f"{detail}: {error_code} {error_message}".strip()
-            raise IbkrFlexResponseError(detail)
+            raise _response_error("SendRequest", error_code, error_message)
         if not reference_code:
             raise IbkrFlexResponseError("IBKR Flex SendRequest did not return ReferenceCode")
         return reference_code
@@ -838,10 +881,7 @@ class IbkrFlexClient:
         if error_code == "1019" or "generation in progress" in normalized_message:
             raise IbkrFlexStatementNotReady("IBKR Flex statement is still generating")
         if status and status.lower() not in {"success", "ok"}:
-            detail = "IBKR Flex GetStatement did not return success"
-            if error_code or error_message:
-                detail = f"{detail}: {error_code} {error_message}".strip()
-            raise IbkrFlexResponseError(detail)
+            raise _response_error("GetStatement", error_code, error_message)
 
 
 def _data_dir() -> str:
