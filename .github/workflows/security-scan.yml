@@ -186,8 +186,11 @@ jobs:
       - name: Check pinned images for releases that fix findings
         id: check
         run: |
+          images=$(make -s print-pinned-images)
+          test -n "$images"
           set +e
-          make -s image-fixes > report.md
+          # The script itself, not `make image-fixes`: make turns its exit code 3 (fixes found) into 2.
+          scripts/image-fixes.py --trivy "$(scripts/tool-image.sh trivy)" $images > report.md
           code=$?
           set -e
           cat report.md >> "$GITHUB_STEP_SUMMARY"
